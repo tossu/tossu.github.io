@@ -1,5 +1,5 @@
 /* Kortti service worker — bump CACHE when shipping new assets. */
-const CACHE = 'kortti-v1';
+const CACHE = 'kortti-v2';
 
 const ASSETS = [
   './',

@@ -67,6 +67,7 @@
     nameInput: $('name-input'),
     codeInput: $('code-input'),
     formatSelect: $('format-select'),
+    hideValueInput: $('hide-value-input'),
     preview: $('preview'),
     previewCanvas: $('preview-canvas'),
     previewFallback: $('preview-fallback'),
@@ -150,7 +151,7 @@
     bwipjs.toCanvas(canvas, options);
   }
 
-  function renderInto(canvas, fallbackEl, barcode, formatId, scale) {
+  function renderInto(canvas, fallbackEl, barcode, formatId, scale, hideText) {
     canvas.hidden = false;
     fallbackEl.hidden = true;
     try {
@@ -158,8 +159,10 @@
       return true;
     } catch (err) {
       canvas.hidden = true;
-      fallbackEl.textContent = barcode;
-      fallbackEl.hidden = false;
+      if (!hideText) {
+        fallbackEl.textContent = barcode;
+        fallbackEl.hidden = false;
+      }
       return false;
     }
   }
@@ -200,7 +203,9 @@
 
       const sub = document.createElement('span');
       sub.className = 'card-sub';
-      sub.textContent = formatLabel(card.format) + ' · ' + card.barcode;
+      sub.textContent = card.hideValue
+        ? formatLabel(card.format)
+        : formatLabel(card.format) + ' · ' + card.barcode;
 
       const chevron = document.createElement('span');
       chevron.className = 'chevron';
@@ -225,8 +230,10 @@
     currentCard = card;
     el.detailName.textContent = card.name;
     el.detailCode.textContent = card.barcode;
+    el.detailCode.hidden = !!card.hideValue;
+    el.copyBtn.hidden = !!card.hideValue;
     el.detailFormat.textContent = formatLabel(card.format);
-    renderInto(el.barcodeCanvas, el.barcodeFallback, card.barcode, card.format, 3);
+    renderInto(el.barcodeCanvas, el.barcodeFallback, card.barcode, card.format, 3, !!card.hideValue);
     setView('detail');
   }
 
@@ -242,7 +249,7 @@
   }
 
   async function copyBarcode() {
-    if (!currentCard) return;
+    if (!currentCard || currentCard.hideValue) return;
     const text = currentCard.barcode;
     try {
       if (navigator.clipboard && window.isSecureContext) {
@@ -268,7 +275,8 @@
     if (!currentCard) return;
     el.fullscreenName.textContent = currentCard.name;
     el.fullscreenCode.textContent = currentCard.barcode;
-    renderInto(el.fullscreenCanvas, el.fullscreenCode, currentCard.barcode, currentCard.format, 12);
+    el.fullscreenCode.hidden = !!currentCard.hideValue;
+    renderInto(el.fullscreenCanvas, el.fullscreenCode, currentCard.barcode, currentCard.format, 12, !!currentCard.hideValue);
     el.fullscreen.hidden = false;
     document.body.style.overflow = 'hidden';
   }
@@ -300,6 +308,7 @@
     el.nameInput.value = '';
     el.codeInput.value = '';
     el.formatSelect.value = 'code128';
+    el.hideValueInput.checked = false;
     el.preview.hidden = true;
     showError('');
   }
@@ -338,6 +347,7 @@
       name,
       barcode,
       format,
+      hideValue: el.hideValueInput.checked,
       createdAt: Date.now()
     };
     cards.push(card);
@@ -348,6 +358,7 @@
     showError('');
     el.nameInput.value = '';
     el.codeInput.value = '';
+    el.hideValueInput.checked = false;
     el.preview.hidden = true;
     location.hash = '#/card/' + encodeURIComponent(card.id);
     showToast('Card saved');

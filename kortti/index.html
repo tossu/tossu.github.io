@@ -10,7 +10,6 @@
   <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Kortti">
   <link rel="stylesheet" href="./styles.css">
 </head>
@@ -83,6 +82,12 @@
         <span>Barcode format</span>
         <select id="format-select"></select>
       </label>
+
+      <label class="field field-check">
+        <input id="hide-value-input" type="checkbox">
+        <span>Hide card value</span>
+      </label>
+      <p class="hint field-hint">Only the barcode is shown; the number is hidden on the card, full screen and copy.</p>
 
       <div class="barcode-card preview" id="preview" hidden>
         <canvas id="preview-canvas"></canvas>
