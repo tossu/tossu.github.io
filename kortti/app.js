@@ -146,9 +146,6 @@
     };
     if (!isTwoD(formatId)) {
       options.height = 18;
-      options.includetext = true;
-      options.fontsize = 11;
-      options.textxalign = 'center';
     }
     bwipjs.toCanvas(canvas, options);
   }
