@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kortti — barcode cards</title>
+  <meta name="description" content="Store your library and loyalty card barcodes on this device and show them from your phone.">
+  <meta name="theme-color" content="#11141a">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Kortti">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/">Kortti</a>
+    <span class="count" id="card-count" aria-live="polite"></span>
+  </header>
+
+  <main id="app">
+    <section class="view" id="view-list" aria-labelledby="list-title">
+      <div class="view-head">
+        <h1 id="list-title">Cards</h1>
+        <a class="btn btn-primary" href="#/add">Add card</a>
+      </div>
+      <ul class="card-list" id="card-list"></ul>
+      <div class="empty" id="empty-state" hidden>
+        <p class="empty-title">No cards yet</p>
+        <p class="muted">Add your first card, scan its barcode with the camera, and it will be saved on this device.</p>
+        <a class="btn btn-primary" href="#/add">Add your first card</a>
+      </div>
+    </section>
+
+    <section class="view" id="view-detail" aria-labelledby="detail-name">
+      <div class="view-head">
+        <a class="btn btn-ghost" href="#/">Back</a>
+        <button class="btn btn-danger" id="delete-btn" type="button">Delete</button>
+      </div>
+      <h1 id="detail-name"></h1>
+      <button class="barcode-card" id="barcode-card" type="button" aria-label="Show barcode full screen">
+        <canvas id="barcode-canvas"></canvas>
+        <p class="barcode-fallback" id="barcode-fallback" hidden></p>
+      </button>
+      <p class="hint">Tap the barcode to show it large.</p>
+      <div class="detail-meta">
+        <span class="badge" id="detail-format"></span>
+        <code id="detail-code"></code>
+      </div>
+      <button class="btn btn-block" id="copy-btn" type="button">Copy barcode number</button>
+    </section>
+
+    <section class="view" id="view-add" aria-labelledby="add-title">
+      <div class="view-head">
+        <a class="btn btn-ghost" href="#/">Cancel</a>
+      </div>
+      <h1 id="add-title">Add card</h1>
+
+      <label class="field">
+        <span>Card name</span>
+        <input id="name-input" type="text" maxlength="60" autocomplete="off" placeholder="Library card">
+      </label>
+
+      <button class="btn btn-primary btn-block" id="scan-btn" type="button">Scan barcode with camera</button>
+
+      <div class="scanner" id="scanner" hidden>
+        <video id="video" playsinline muted autoplay></video>
+        <div class="scan-frame" aria-hidden="true"></div>
+        <p class="scan-status" id="scan-status" role="status">Point the camera at the barcode…</p>
+        <button class="btn btn-ghost" id="scan-cancel" type="button">Cancel scan</button>
+      </div>
+
+      <div class="divider"><span>or enter manually</span></div>
+
+      <label class="field">
+        <span>Barcode number</span>
+        <input id="code-input" type="text" autocomplete="off" spellcheck="false" placeholder="0123456789012">
+      </label>
+
+      <label class="field">
+        <span>Barcode format</span>
+        <select id="format-select"></select>
+      </label>
+
+      <div class="barcode-card preview" id="preview" hidden>
+        <canvas id="preview-canvas"></canvas>
+        <p class="barcode-fallback" id="preview-fallback" hidden></p>
+      </div>
+
+      <p class="error" id="add-error" hidden></p>
+      <button class="btn btn-primary btn-block" id="save-btn" type="button">Save card</button>
+      <p class="hint">Cards are stored only on this device. A saved card cannot be edited, only deleted.</p>
+    </section>
+  </main>
+
+  <div class="fullscreen" id="fullscreen" hidden>
+    <div class="fullscreen-inner">
+      <p class="fullscreen-name" id="fullscreen-name"></p>
+      <canvas id="fullscreen-canvas"></canvas>
+      <code class="fullscreen-code" id="fullscreen-code"></code>
+    </div>
+    <p class="fullscreen-hint">Tap anywhere to close</p>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./vendor/zxing-browser.min.js"></script>
+  <script src="./vendor/bwip-js-min.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

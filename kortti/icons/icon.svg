@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Kortti barcode">
+  <rect width="512" height="512" fill="#11141a"/>
+  <g fill="#f2f6fb">
+    <rect x="94.72" y="184.32" width="18.97" height="143.36"/>
+    <rect x="123.18" y="184.32" width="28.46" height="143.36"/>
+    <rect x="161.13" y="184.32" width="9.49" height="143.36"/>
+    <rect x="189.59" y="184.32" width="18.97" height="143.36"/>
+    <rect x="218.05" y="184.32" width="9.49" height="143.36"/>
+    <rect x="256.00" y="184.32" width="9.49" height="143.36"/>
+    <rect x="284.46" y="184.32" width="9.49" height="143.36"/>
+    <rect x="303.44" y="184.32" width="18.97" height="143.36"/>
+    <rect x="341.38" y="184.32" width="9.49" height="143.36"/>
+    <rect x="379.33" y="184.32" width="9.49" height="143.36"/>
+    <rect x="398.31" y="184.32" width="18.97" height="143.36"/>
+  </g>
+  <rect x="95.5" y="348" width="321" height="10" rx="5" fill="#b8f24a"/>
+</svg>
