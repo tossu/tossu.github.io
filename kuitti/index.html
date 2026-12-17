@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <title>Kuitti — kuittien lukija</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧾</text></svg>">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/scan" aria-label="Etusivu">🧾 Kuitti</a>
+    <nav class="tabs" aria-label="Päävalikko">
+      <a href="#/scan" data-tab="scan">Skannaa</a>
+      <a href="#/kuitit" data-tab="kuitit">Kuitit</a>
+    </nav>
+  </header>
+
+  <main id="app" class="app" aria-live="polite">
+    <noscript>Tämä sovellus tarvitsee JavaScriptin.</noscript>
+  </main>
+
+  <footer class="foot">
+    <span>Kuvat käsitellään laitteessasi. Vain tiedot tallennetaan selaimeen.</span>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
