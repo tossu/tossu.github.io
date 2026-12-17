@@ -119,6 +119,10 @@ a { color: inherit; }
 .small { font-size: 0.85rem; }
 
 .scan-card { display: flex; flex-direction: column; gap: 0.8rem; }
+.scan-card.dragover {
+  outline: 2px dashed var(--primary);
+  outline-offset: -6px;
+}
 
 .btn {
   display: inline-flex;
@@ -262,7 +266,7 @@ input:focus, select:focus, .btn:focus-visible {
 
 .item-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 3.2rem 4.6rem 4.6rem 2.2rem;
+  grid-template-columns: minmax(0, 1fr) 5rem 2.2rem;
   gap: 0.35rem;
   align-items: center;
 }
@@ -312,16 +316,8 @@ input:focus, select:focus, .btn:focus-visible {
 
 @media (max-width: 420px) {
   .item-row {
-    grid-template-columns: minmax(0, 1fr) 2.9rem 2.2rem;
-    grid-template-areas:
-      "name name remove"
-      "qty unit amount";
+    grid-template-columns: minmax(0, 1fr) 4.2rem 2.2rem;
   }
-  .item-name { grid-area: name; }
-  .item-row [data-key="qty"] { grid-area: qty; }
-  .item-row [data-key="unitPrice"] { grid-area: unit; }
-  .item-row [data-key="amount"] { grid-area: amount; }
-  .item-row [data-remove] { grid-area: remove; }
   .item-row input { font-size: 0.9rem; }
   .form-grid { grid-template-columns: 1fr; }
 }

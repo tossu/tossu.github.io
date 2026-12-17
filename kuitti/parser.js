@@ -99,28 +99,12 @@ export function detectCurrency(text) {
   return 'EUR';
 }
 
-function parseQty(name) {
-  const m = name.match(/^\s*(\d{1,3})\s*(?:kpl|krt|x|×)\s+/i)
-    || name.match(/\s(\d{1,3})\s*(?:kpl|krt|x|×)\s*$/i);
-  return m ? Number(m[1]) : null;
-}
-
-function parseUnitPrice(name) {
-  const m = name.match(/(?:[áa@]\s*)(\d{1,4}[.,]\d{2})\s*$/i);
-  return m ? parseAmount(m[1]) : null;
-}
-
-function splitNameAndQty(rawName) {
-  let name = rawName
+/** Strip unit-price noise so only the product name remains. */
+function cleanItemName(rawName) {
+  return rawName
     .replace(/\s*[áa@]\s*\d{1,4}[.,]\d{2}\s*$/i, '')
     .replace(/\s*\*+\s*$/, '')
     .trim();
-  const qty = parseQty(name);
-  name = name
-    .replace(/^\s*\d{1,3}\s*(?:kpl|krt|x|×)\s+/i, '')
-    .replace(/\s*\d{1,3}\s*(?:kpl|krt|x|×)\s*$/i, '')
-    .trim();
-  return { name, qty };
 }
 
 function pickStore(lines) {
@@ -176,14 +160,9 @@ function extractSingleLineItem(text) {
   const rawName = text.slice(0, trailing.index).trim();
   if (!/[A-Za-zÅÄÖåäö]{2,}/.test(rawName)) return null;
   if (EXCLUDE_RE.test(rawName)) return null;
-  const { name, qty } = splitNameAndQty(rawName);
+  const name = cleanItemName(rawName);
   if (!name) return null;
-  return {
-    name,
-    qty: qty || 1,
-    unitPrice: parseUnitPrice(rawName) ?? round2(trailing.amount / (qty || 1)),
-    amount: trailing.amount,
-  };
+  return { name, amount: trailing.amount };
 }
 
 function isNameOnly(text) {
@@ -204,14 +183,9 @@ function pairAdjacent(lines) {
     const trailing = findTrailingAmount(next.text);
     if (!trailing || trailing.index > 1) continue;
     if (trailing.amount <= 0) continue;
-    const { name, qty } = splitNameAndQty(line.text);
+    const name = cleanItemName(line.text);
     if (!name) continue;
-    items.push({
-      name,
-      qty: qty || 1,
-      unitPrice: round2(trailing.amount / (qty || 1)),
-      amount: trailing.amount,
-    });
+    items.push({ name, amount: trailing.amount });
     i += 1;
   }
   return items;

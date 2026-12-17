@@ -53,8 +53,6 @@ export function normalizeReceipt(input) {
     items: (input.items || [])
       .map((it) => ({
         name: String(it.name || '').trim(),
-        qty: Number(it.qty) > 0 ? Number(it.qty) : 1,
-        unitPrice: Number.isFinite(Number(it.unitPrice)) ? Math.round(Number(it.unitPrice) * 100) / 100 : null,
         amount: Number.isFinite(Number(it.amount)) ? Math.round(Number(it.amount) * 100) / 100 : null,
       }))
       .filter((it) => it.name || it.amount != null),
@@ -73,14 +71,14 @@ export function toJson(receipts) {
 }
 
 export function toCsv(receipts) {
-  const rows = [['id', 'date', 'store', 'currency', 'total', 'item', 'qty', 'unit_price', 'amount']];
+  const rows = [['id', 'date', 'store', 'currency', 'total', 'item', 'amount']];
   for (const r of receipts) {
     if (!r.items.length) {
-      rows.push([r.id, r.date, r.store, r.currency, r.total, '', '', '', '']);
+      rows.push([r.id, r.date, r.store, r.currency, r.total, '', '']);
       continue;
     }
     for (const it of r.items) {
-      rows.push([r.id, r.date, r.store, r.currency, r.total, it.name, it.qty, it.unitPrice ?? '', it.amount ?? '']);
+      rows.push([r.id, r.date, r.store, r.currency, r.total, it.name, it.amount ?? '']);
     }
   }
   return rows.map((row) => row.map(csvCell).join(',')).join('\n');

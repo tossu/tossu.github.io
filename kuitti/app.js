@@ -122,7 +122,7 @@ function renderScan() {
   app.innerHTML = `
     <section class="card scan-card">
       <h1>Skannaa kuitti</h1>
-      <p class="muted">Ota kuva kuitista. Sovellus lukee kaupan, päivämäärän, rivit ja loppusumman.</p>
+      <p class="muted">Ota kuva kuitista tai valitse kuvatiedosto. Sovellus lukee kaupan, päivämäärän, rivit ja loppusumman.</p>
 
       ${working ? `
         <div class="progress">
@@ -133,7 +133,9 @@ function renderScan() {
       ` : `
         <label class="btn primary big" for="camera-input">📷 Kuvaa kuitti</label>
         <input id="camera-input" type="file" accept="image/*" capture="environment" hidden>
-        <p class="muted small">Toimii myös valitsemalla galleriasta kuva.</p>
+        <label class="btn big" for="file-input">🖼 Valitse kuva</label>
+        <input id="file-input" type="file" accept="image/*" hidden>
+        <p class="muted small">Valitse kuva galleriasta tai tiedostosta. Voit myös pudottaa kuvan tähän.</p>
       `}
 
       ${error ? `<div class="alert error">${esc(scan.error || 'Tunnistus epäonnistui.')}</div>
@@ -146,12 +148,46 @@ function renderScan() {
     ${renderRecent()}
   `;
 
-  const input = document.getElementById('camera-input');
-  if (input) {
-    input.addEventListener('change', () => {
-      const file = input.files?.[0];
-      if (file) handleFile(file);
-    });
+  const onFilePicked = (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      scan.phase = 'error';
+      scan.error = 'Valittu tiedosto ei ole kuva.';
+      render();
+      return;
+    }
+    handleFile(file);
+  };
+
+  for (const id of ['camera-input', 'file-input']) {
+    const input = document.getElementById(id);
+    if (input) input.addEventListener('change', onFilePicked);
+  }
+
+  if (!working) {
+    const card = app.querySelector('.scan-card');
+    if (card) {
+      card.addEventListener('dragover', (event) => {
+        event.preventDefault();
+        card.classList.add('dragover');
+      });
+      card.addEventListener('dragleave', () => card.classList.remove('dragover'));
+      card.addEventListener('drop', (event) => {
+        event.preventDefault();
+        card.classList.remove('dragover');
+        const file = event.dataTransfer?.files?.[0];
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+          scan.phase = 'error';
+          scan.error = 'Pudotettu tiedosto ei ole kuva.';
+          render();
+          return;
+        }
+        handleFile(file);
+      });
+    }
   }
 
   const retry = document.getElementById('retry');
@@ -285,9 +321,7 @@ function renderEditor(receipt, isDraft) {
         ${items.length ? items.map((it, i) => `
           <div class="item-row">
             <input class="item-name" data-item="${i}" data-key="name" type="text" value="${esc(it.name)}" placeholder="Tuote" aria-label="Tuote ${i + 1}">
-            <input data-item="${i}" data-key="qty" type="text" inputmode="decimal" value="${esc(it.qty)}" placeholder="Kpl" aria-label="Kappaleet">
-            <input data-item="${i}" data-key="unitPrice" type="text" inputmode="decimal" value="${esc(inputMoney(it.unitPrice))}" placeholder="Á-hinta" aria-label="Yksikköhinta">
-            <input data-item="${i}" data-key="amount" type="text" inputmode="decimal" value="${esc(inputMoney(it.amount))}" placeholder="Summa" aria-label="Rivisumma">
+            <input class="item-amount" data-item="${i}" data-key="amount" type="text" inputmode="decimal" value="${esc(inputMoney(it.amount))}" placeholder="Summa" aria-label="Rivisumma">
             <button class="icon-btn" data-remove="${i}" type="button" aria-label="Poista rivi">✕</button>
           </div>
         `).join('') : '<p class="muted small">Ei rivejä. Lisää rivi tai tallenna pelkkä summa.</p>'}
@@ -332,8 +366,7 @@ function renderEditor(receipt, isDraft) {
       const item = target().items[index];
       if (!item) return;
       if (key === 'name') item.name = input.value;
-      else if (key === 'qty') item.qty = Number.parseInt(input.value.replace(',', '.'), 10) || 1;
-      else item[key] = num(input.value);
+      else item.amount = num(input.value);
       refreshSumLine();
     });
   });
@@ -346,7 +379,7 @@ function renderEditor(receipt, isDraft) {
   });
 
   document.getElementById('add-item')?.addEventListener('click', () => {
-    target().items.push({ name: '', qty: 1, unitPrice: null, amount: null });
+    target().items.push({ name: '', amount: null });
     renderEditor(target(), isDraft);
   });
 
@@ -411,7 +444,7 @@ function renderList() {
     <section class="card">
       <div class="editor-head">
         <h1>Kuitit</h1>
-        <span class="badge">${receipts.length} kpl</span>
+        <span class="badge">${receipts.length} kuittia</span>
       </div>
       <p class="muted">Yhteensä ${fmtMoney(total)} (EUR-kuitit).</p>
 
